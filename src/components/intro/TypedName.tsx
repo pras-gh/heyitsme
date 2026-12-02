@@ -18,7 +18,7 @@ export default function TypedName({ words, count, cursor }: Props) {
   return (
     <p
       aria-hidden
-      className="flex flex-wrap justify-center gap-x-[0.42em] gap-y-[0.18em] text-[clamp(2.1rem,5.4vw,4.75rem)] font-extralight leading-none uppercase select-none"
+      className="flex flex-wrap justify-center gap-x-[0.28em] gap-y-[0.18em] text-[clamp(2.1rem,5.4vw,4.75rem)] font-extralight leading-none uppercase select-none"
     >
       {words.map((word) => (
         <span key={word} className="inline-flex whitespace-nowrap">
@@ -30,7 +30,7 @@ export default function TypedName({ words, count, cursor }: Props) {
             return (
               <span
                 key={i}
-                className={`relative mx-[0.16em] inline-block ${i < count ? "is-shown" : ""}`}
+                className={`relative mx-[0.05em] inline-block ${i < count ? "is-shown" : ""}`}
               >
                 <span className="glyph">{char}</span>
                 {side && cursor !== "hidden" && (

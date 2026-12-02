@@ -18,17 +18,23 @@ const T = {
   entityIn: 600, // the form starts to materialise out of the black
   cursorIn: 1100, // a cursor appears in the empty frame
   typeStart: 2100, // first letter
-  letter: 112, // base gap between letters
-  wordGap: 420, // breath between first and last name
   settle: 1100, // after the last letter, before Enter appears
   cursorOut: 2300, // after the last letter, the cursor retires
   exit: 1150, // Enter → homepage
   exitReduced: 450,
 };
 
-/** Deliberate, slightly human rhythm — deterministic so it feels the same every time. */
-const gapBefore = (i: number) =>
-  i === 0 ? 0 : i === WORDS[0].length ? T.wordGap : T.letter + Math.round(Math.sin(i * 2.3) * 22);
+/**
+ * Keystroke rhythm: ms before each letter, as a person would type it — uneven,
+ * the doubled O quicker, a breath (and the space bar) between the names.
+ * Fixed rather than random so the scene feels the same every time.
+ */
+const KEYSTROKES = [
+  0, 118, 86, 152, 104, 72, 164, // P R A S O O N
+  540, //                           space, then P
+  96, 138, 82, 156, 112, //         A T H A K
+];
+const gapBefore = (i: number) => KEYSTROKES[i] ?? 110;
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState<boolean | null>(null);

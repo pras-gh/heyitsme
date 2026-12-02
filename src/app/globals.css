@@ -47,7 +47,7 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Each letter resolves out of a soft blur with a brief cold bloom. */
+/* Each letter lands like a keystroke: there at once, with a brief cold afterglow. */
 .glyph {
   display: inline-block;
   opacity: 0;
@@ -57,24 +57,18 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
+/* Visibility is not animated: the letter is there the instant its key is struck. */
 .is-shown > .glyph {
-  animation: glyph-in 1.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  opacity: 1;
+  animation: glyph-in 0.9s ease-out both;
 }
 
 @keyframes glyph-in {
-  0% {
-    opacity: 0;
-    transform: translateY(0.1em) scale(1.06);
-    filter: blur(12px) drop-shadow(0 0 0 rgba(150, 190, 255, 0));
+  from {
+    filter: drop-shadow(0 0 0.16em rgba(150, 190, 255, 0.55));
   }
-  18% {
-    opacity: 1;
-    filter: blur(3px) drop-shadow(0 0 0.18em rgba(150, 190, 255, 0.45));
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-    filter: blur(0) drop-shadow(0 0 0 rgba(150, 190, 255, 0));
+  to {
+    filter: drop-shadow(0 0 0 rgba(150, 190, 255, 0));
   }
 }
 
@@ -90,11 +84,11 @@ body {
 }
 
 .cursor[data-side="after"] {
-  right: calc(-0.16em - 0.5px);
+  right: calc(-0.09em - 0.5px);
 }
 
 .cursor[data-side="before"] {
-  left: calc(-0.16em - 0.5px);
+  left: calc(-0.09em - 0.5px);
 }
 
 .cursor[data-mode="blink"] {
