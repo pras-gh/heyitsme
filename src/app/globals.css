@@ -10,6 +10,8 @@
   --color-paper: var(--paper);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument);
+  --color-electric: #6f9dff;
 }
 
 html {
@@ -174,22 +176,6 @@ body {
   }
 }
 
-/* Homepage arrives out of the same black. */
-.scene-in {
-  animation: scene-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes scene-in {
-  from {
-    opacity: 0;
-    transform: scale(1.025);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .is-shown > .glyph {
     animation: none;
@@ -202,16 +188,488 @@ body {
   .enter:hover .enter-arrow {
     transform: none;
   }
-  .scene-in {
-    animation-name: scene-fade;
-    animation-duration: 0.5s;
+}
+
+/* ─────────────────────────  The portfolio  ───────────────────────── */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Fixed atmosphere: one cold key light from above, static grain. No per-frame cost. */
+.world-light {
+  background:
+    radial-gradient(70% 45% at 50% -8%, rgba(110, 140, 200, 0.09), transparent 70%),
+    radial-gradient(40% 35% at 85% 110%, rgba(111, 157, 255, 0.045), transparent 70%);
+}
+
+.world-grain {
+  opacity: 0.045;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.header-fade {
+  background: linear-gradient(180deg, rgba(3, 3, 3, 0.92), rgba(3, 3, 3, 0.55) 60%, transparent);
+}
+
+/* Arrival: after the camera passes through the form, a seam of light opens the frame. */
+.aperture > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--ink);
+}
+
+.aperture-top {
+  top: 0;
+  height: 50.5%;
+  transform-origin: top;
+  animation: aperture-close 1.5s cubic-bezier(0.76, 0, 0.24, 1) 0.35s both;
+}
+
+.aperture-bottom {
+  bottom: 0;
+  height: 50.5%;
+  transform-origin: bottom;
+  animation: aperture-close 1.5s cubic-bezier(0.76, 0, 0.24, 1) 0.35s both;
+}
+
+.aperture > .aperture-seam {
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(220, 232, 255, 0.9) 30%, #fff 50%, rgba(220, 232, 255, 0.9) 70%, transparent);
+  box-shadow: 0 0 24px rgba(111, 157, 255, 0.6);
+  animation: aperture-seam 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes aperture-close {
+  to {
+    transform: scaleY(0);
   }
-  @keyframes scene-fade {
+}
+
+@keyframes aperture-seam {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  30% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* Scroll progress and scene dissolves — CSS scroll-driven, so the compositor does the work. */
+@supports (animation-timeline: scroll()) {
+  .reel-progress {
+    transform-origin: left;
+    animation: reel-progress linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes reel-progress {
     from {
-      opacity: 0;
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .scene {
+    animation:
+      scene-enter linear both,
+      scene-exit linear forwards;
+    animation-timeline: view(), view();
+    animation-range:
+      entry 0% entry 65%,
+      exit 35% exit 100%;
+  }
+  @keyframes scene-enter {
+    from {
+      opacity: 0.15;
     }
     to {
       opacity: 1;
     }
+  }
+  @keyframes scene-exit {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.15;
+    }
+  }
+}
+
+/* Silver type for the moments that matter. */
+.silver {
+  background: linear-gradient(180deg, #ffffff 0%, #dfe4ec 50%, #9ca5b3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Thesis path: a pulse of light travels the pipeline, step to step. */
+.path-step {
+  overflow: hidden; /* the pulse travels past the step; never let it widen the page */
+}
+
+.path-step::before,
+.path-step::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1px;
+}
+
+.path-step::before {
+  right: 0;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.path-step::after {
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(150, 190, 255, 0.95), transparent);
+  animation: path-pulse 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation-delay: calc(var(--i) * 1.2s);
+  opacity: 0;
+}
+
+@keyframes path-pulse {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  25% {
+    transform: translateX(250%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(250%);
+    opacity: 0;
+  }
+}
+
+.scroll-cue {
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+
+.scroll-cue::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.85));
+  animation: scroll-cue 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes scroll-cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* Method rows lean in when you look at them. */
+.rule-row .rule-text {
+  transition:
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.6s ease;
+}
+
+.rule-row:hover .rule-text {
+  transform: translateX(0.35rem);
+  color: #fff;
+}
+
+.rule-row .rule-num {
+  transition: color 0.6s ease;
+}
+
+.rule-row:hover .rule-num {
+  color: var(--color-electric);
+}
+
+/* Index entries: term ········ where it was used. */
+.leader {
+  flex: 1;
+  min-width: 1.5rem;
+  margin: 0 0.6rem 0.32em;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.18);
+}
+
+.link-sweep {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.link-sweep:hover,
+.link-sweep:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Project visuals: ambient motion runs only while the frame is on screen. */
+.visual-frame {
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.visual-frame * {
+  animation-play-state: paused;
+}
+
+.visual-frame[data-inview] * {
+  animation-play-state: running;
+}
+
+.ev-sweep {
+  transform-box: fill-box;
+  transform-origin: left;
+  animation: ev-sweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes ev-sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  45%,
+  80% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.ev-dot {
+  animation: ev-dot 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.5s);
+}
+
+@keyframes ev-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.tr-check {
+  animation: tr-check 7s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.55s);
+  opacity: 0.12;
+}
+
+@keyframes tr-check {
+  0%,
+  8% {
+    opacity: 0.12;
+  }
+  14%,
+  70% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0.12;
+  }
+}
+
+.tr-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tr-draw 2.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+}
+
+@keyframes tr-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.tr-warn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tr-warn 2.4s ease-out 2.6s infinite;
+  opacity: 0;
+}
+
+@keyframes tr-warn {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.ai-scan {
+  animation: ai-scan 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes ai-scan {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    transform: translateX(0);
+  }
+  38%,
+  60% {
+    transform: translateX(120px);
+  }
+  68%,
+  88% {
+    transform: translateX(240px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(240px);
+    opacity: 0;
+  }
+}
+
+.ai-cell {
+  animation: ev-dot 4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.35s);
+}
+
+/* Custom cursor: a precise dot plus a soft ring that answers what's under it. */
+.has-cursor,
+.has-cursor * {
+  cursor: none !important;
+}
+
+.cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.cursor-on .cursor-layer {
+  opacity: 1;
+}
+
+.cursor-dot,
+.cursor-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.cursor-dot > span {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 9999px;
+  background: #fff;
+  mix-blend-mode: difference;
+}
+
+.cursor-ring {
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cursor-ring > span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: transparent;
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.45s ease,
+    background 0.45s ease,
+    color 0.3s ease;
+}
+
+.cursor-ring[data-state="link"] > span {
+  transform: scale(1.5);
+  border-color: rgba(150, 190, 255, 0.7);
+  background: rgba(111, 157, 255, 0.06);
+}
+
+.cursor-ring[data-state="label"] > span {
+  transform: scale(2.3);
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(3, 3, 3, 0.55);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 4px;
+  letter-spacing: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .aperture {
+    display: none;
+  }
+  .scene,
+  .reel-progress {
+    animation: none;
+  }
+  .path-step::after,
+  .scroll-cue::after,
+  .visual-frame *,
+  .tr-line {
+    animation: none !important;
+  }
+  .tr-line {
+    stroke-dashoffset: 0;
+  }
+  .tr-check,
+  .ev-dot,
+  .ai-cell {
+    opacity: 1;
+  }
+  .ev-sweep {
+    transform: none;
+  }
+  .ai-scan,
+  .tr-warn {
+    display: none;
+  }
+  .visual-frame {
+    transform: none;
   }
 }
